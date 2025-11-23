@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Name Verification</title>
+
+    <!-- Minecraft Font -->
+    <link href="https://fonts.cdnfonts.com/css/minecraft-3" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Minecraft', sans-serif;
+            background: linear-gradient(135deg, purple, black);
+            margin: 0;
+            padding: 0;
+            text-align: left;
+        }
+
+        #container {
+            background: white;
+            width: 90%;
+            max-width: 420px;
+            margin: 60px auto;
+            padding: 30px 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+        }
+
+        #container:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            margin: 12px 0;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-family: 'Minecraft', sans-serif;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border-radius: 12px;
+            border: none;
+            background: #3498db;
+            color: white;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Minecraft', sans-serif;
+        }
+
+        button:hover {
+            background: #217dbb;
+            transform: scale(1.02);
+        }
+
+        button:active {
+            background: #1a5a94;
+        }
+
+        /* Fade animation */
+        .fade { opacity: 0; transition: opacity 1.2s ease; }
+        .show { opacity: 1; }
+
+        /* Hidden content */
+        #message1, #message2, #message3, #message4, #message5,
+        #continueBtn1, #continueBtn2, #continueBtn3, #continueBtn4,
+        #finalYes, #finalNo, #denied {
+            display: none;
+        }
+
+        #finalMessage {
+            font-size: 18px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+<div id="container">
+
+    <h2 id="title" style="font-size:22px;">Enter Your Name (First name only)</h2>
+
+    <input type="text" id="nameInput" placeholder="Enter name">
+    <button id="submit-button" onclick="checkName()">Submit</button>
+
+    <p id="denied" style="color:red; font-size:18px; margin-top:10px;">
+        ❌ Access Denied.
+    </p>
+
+    <p id="message1" class="fade">This is from someone you know, and they want you to know something....</p>
+    <button id="continueBtn1" onclick="showMessage2()">Continue</button>
+
+    <p id="message2" class="fade">There is someone out there who wants or perhaps needs you.</p>
+    <button id="continueBtn2" onclick="showMessage3()">Continue</button>
+
+    <p id="message3" class="fade">They have never confessed in ways normal people do. They have feelings for you.</p>
+    <button id="continueBtn3" onclick="showMessage4()">Continue</button>
+
+    <p id="message4" class="fade">Don't feel bad for saying no to them, it is your choice.</p>
+    <button id="continueBtn4" onclick="showMessage5()">Continue</button>
+
+    <p id="message5" class="fade">Will you be their female significant other?</p>
+
+    <button id="finalYes" style="background:#27ae60;" onclick="submitResponse('She pressed YES', true)">Yes</button>
+    <button id="finalNo" style="background:#e74c3c;" onclick="submitResponse('She pressed NO', false)">No</button>
+
+    <p id="finalMessage" class="fade"></p>
+
+</div>
+
+<!-- EmailJS CDN -->
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3.2.0/dist/email.min.js"></script>
+
+<script>
+(function(){
+    emailjs.init("K8IDQ8m7pftp-Dzt0");
+})();
+
+window.onload = function(){
+    document.getElementById("finalYes").style.display = "none";
+    document.getElementById("finalNo").style.display = "none";
+};
+
+function fadeIn(el){
+    el.style.display = "block";
+    setTimeout(() => el.classList.add("show"), 50);
+}
+
+function checkName(){
+    const name = document.getElementById("nameInput").value.trim();
+
+    if(name === "Ntharetso"){
+        document.getElementById("denied").style.display = "none";
+
+        // Hide submit button
+        document.getElementById("submit-button").style.display = "none";
+
+        fadeIn(document.getElementById("message1"));
+        document.getElementById("continueBtn1").style.display = "block";
+
+    } else {
+        document.getElementById("denied").style.display = "block";
+    }
+}
+
+function showMessage2(){
+    fadeIn(document.getElementById("message2"));
+    document.getElementById("continueBtn1").style.display="none";
+    document.getElementById("continueBtn2").style.display="block";
+}
+
+function showMessage3(){
+    fadeIn(document.getElementById("message3"));
+    document.getElementById("continueBtn2").style.display="none";
+    document.getElementById("continueBtn3").style.display="block";
+}
+
+function showMessage4(){
+    fadeIn(document.getElementById("message4"));
+    document.getElementById("continueBtn3").style.display="none";
+    document.getElementById("continueBtn4").style.display="block";
+}
+
+function showMessage5(){
+    fadeIn(document.getElementById("message5"));
+    document.getElementById("continueBtn4").style.display="none";
+
+    document.getElementById("finalYes").style.display = "inline-block";
+    document.getElementById("finalNo").style.display = "inline-block";
+}
+
+function submitResponse(responseText, isYes){
+    // Send email
+    emailjs.send("service_4672k41","template_np1ef7h",{ response: responseText });
+
+    // Hide everything
+    const ids = [
+        "title","nameInput","denied",
+        "message1","message2","message3","message4","message5",
+        "continueBtn1","continueBtn2","continueBtn3","continueBtn4",
+        "finalYes","finalNo","submit-button"
+    ];
+
+    ids.forEach(id => {
+        const el = document.getElementById(id);
+        if(el) el.style.display = "none";
+    });
+
+    // Final message
+    const finalMessage = document.getElementById("finalMessage");
+    finalMessage.textContent = isYes ?
+        "You probably know who I am by now. Please don't spread this info too much. Thank you for your time."
+        : "Let's pretend none of this happened.";
+
+    fadeIn(finalMessage);
+}
+</script>
+
+</body>
+</html>
